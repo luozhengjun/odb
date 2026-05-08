@@ -259,9 +259,9 @@ traverse_pointer (semantics::data_member& m, semantics::class_& c)
 }
 
 void object_columns_base::
-traverse_points_to (semantics::data_member& m, semantics::class_&)
+traverse_points_to (semantics::data_member& m, semantics::class_& c)
 {
-  traverse_member (m, utype (m));
+  traverse_member (m, utype (*id_member (c)));
 }
 
 void object_columns_base::
@@ -301,6 +301,9 @@ traverse (semantics::data_member& m)
 {
   traverse_pre (m);
 
+  // @@ Do we need to handle points_to pragma here, similarly to the below
+  //    overload?
+  //
   semantics::type& t (utype (m));
   semantics::class_* c (object_pointer (t));
   semantics::type* rt (c == 0 ? &t : &utype (*id_member (*c)));
@@ -346,7 +349,9 @@ traverse (semantics::data_member& m,
   if (to != 0)
     context::top_object = to;
 
-  semantics::class_* c (object_pointer (t));
+  semantics::class_* op (object_pointer (t));
+  semantics::class_* pt (op == 0 && kp == "value" ? points_to (m) : 0);
+  semantics::class_* c (op != 0 ? op : (pt != 0 ? pt : 0));
   semantics::type* rt (c == 0 ? &t : &utype (*id_member (*c)));
 
   root_ = &m;
@@ -357,8 +362,10 @@ traverse (semantics::data_member& m,
   key_prefix_ = kp;
   default_name_ = dn;
 
-  if (root_op_)
-    traverse_pointer (m, *c);
+  if (op != 0)
+    traverse_pointer (m, *op);
+  else if (pt != 0)
+    traverse_points_to (m, *pt);
   else
     traverse_member (m, *rt);
 
