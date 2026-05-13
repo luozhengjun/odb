@@ -127,4 +127,137 @@ namespace test1
   }
 }
 
+// Test association via points_to-declared members in object views (regression
+// for GH issue #13).
+//
+#pragma db namespace table("t2_") pointer(std::shared_ptr)
+namespace test2
+{
+  // Simple id.
+  //
+  #pragma db namespace table("s_")
+  namespace simple_id
+  {
+    #pragma db object
+    struct obj1
+    {
+      obj1 () {}
+      obj1 (int i, int f): id (i), field1 (f) {}
+
+      #pragma db id
+      int id;
+
+      int field1;
+    };
+
+    #pragma db object
+    struct obj2
+    {
+      obj2 () {}
+      obj2 (int i, int f, int r): id (i), field2 (f), ref (r) {}
+
+      #pragma db id
+      int id;
+
+      int field2;
+
+      #pragma db points_to(obj1)
+      int ref;
+    };
+
+    #pragma db object
+    struct obj3
+    {
+      obj3 () {}
+
+      obj3 (int i, int f, std::shared_ptr<obj1> r)
+          : id (i), field3 (f), ref (std::move (r)) {}
+
+      #pragma db id
+      int id;
+
+      int field3;
+
+      std::shared_ptr<obj1> ref;
+    };
+
+    #pragma db view object(obj1) object(obj2)
+    struct view1
+    {
+      int field1;
+      int field2;
+    };
+
+    #pragma db view object(obj1) object(obj3)
+    struct view2
+    {
+      int field1;
+      int field3;
+    };
+  }
+
+  // Composite id.
+  //
+  #pragma db namespace table("c_")
+  namespace composite_id
+  {
+    #pragma db object
+    struct obj1
+    {
+      obj1 () {}
+      obj1 (int n, std::string s, int f): id (n, std::move (s)), field1 (f) {}
+
+      #pragma db id
+      comp id;
+
+      int field1;
+    };
+
+    #pragma db object
+    struct obj2
+    {
+      obj2 () {}
+      obj2 (int i, int f, comp r): id (i), field2 (f), ref (std::move (r)) {}
+
+      #pragma db id
+      int id;
+
+      int field2;
+
+      #pragma db points_to(obj1)
+      comp ref;
+    };
+
+    #pragma db object
+    struct obj3
+    {
+      obj3 () {}
+
+      obj3 (int i, int f, std::shared_ptr<obj1> r)
+          : id (i), field3 (f), ref (std::move (r)) {}
+
+      #pragma db id
+      int id;
+
+      int field3;
+
+      std::shared_ptr<obj1> ref;
+    };
+
+    #pragma db view object(obj1) object(obj2)
+    struct view1
+    {
+      int field1;
+      int field2;
+    };
+
+    #pragma db view object(obj1) object(obj3)
+    struct view2
+    {
+      int field1;
+      int field3;
+    };
+  }
+}
+
 #endif // TEST_HXX

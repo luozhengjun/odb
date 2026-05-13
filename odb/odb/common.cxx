@@ -27,6 +27,12 @@ traverse_pointer (semantics::data_member& m, semantics::class_& c)
 }
 
 void object_members_base::
+traverse_points_to (semantics::data_member& m, semantics::class_& c)
+{
+  traverse_member (m, utype (*id_member (c)));
+}
+
+void object_members_base::
 traverse_composite (semantics::data_member*, semantics::class_& c)
 {
   inherits (c);
@@ -224,6 +230,8 @@ traverse (semantics::data_member& m)
       om_.traverse_container (m, *c);
     else if (semantics::class_* c = object_pointer (t))
       om_.traverse_pointer (m, *c);
+    else if (semantics::class_* c = points_to (m))
+      om_.traverse_points_to (m, *c);
     else
       om_.traverse_member (m, t);
   }

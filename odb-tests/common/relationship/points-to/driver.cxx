@@ -201,6 +201,74 @@ main (int argc, char* argv[])
         o2->objs.clear ();
       }
     }
+
+    // Test association via points_to-declared members in object views.
+    //
+    {
+      using namespace test2;
+
+      // Simple id.
+      //
+      {
+        using namespace simple_id;
+
+        shared_ptr<obj1> o1 (make_shared<obj1> (1, 10));
+        shared_ptr<obj2> o2 (make_shared<obj2> (2, 20, o1->id));
+        shared_ptr<obj3> o3 (make_shared<obj3> (3, 30, o1));
+
+        {
+          transaction t (db->begin ());
+          db->persist (o1);
+          db->persist (o2);
+          db->persist (o3);
+          t.commit ();
+        }
+
+        {
+          transaction t (db->begin ());
+          view1 v1 (db->query_value<view1> ());
+          view2 v2 (db->query_value<view2> ());
+          t.commit ();
+
+          assert (v1.field1 == 10);
+          assert (v1.field2 == 20);
+
+          assert (v2.field1 == 10);
+          assert (v2.field3 == 30);
+        }
+      }
+
+      // Composite id.
+      //
+      {
+        using namespace composite_id;
+
+        shared_ptr<obj1> o1 (make_shared<obj1> (1, "aaa", 10));
+        shared_ptr<obj2> o2 (make_shared<obj2> (2, 20, o1->id));
+        shared_ptr<obj3> o3 (make_shared<obj3> (3, 30, o1));
+
+        {
+          transaction t (db->begin ());
+          db->persist (o1);
+          db->persist (o2);
+          db->persist (o3);
+          t.commit ();
+        }
+
+        {
+          transaction t (db->begin ());
+          view1 v1 (db->query_value<view1> ());
+          view2 v2 (db->query_value<view2> ());
+          t.commit ();
+
+          assert (v1.field1 == 10);
+          assert (v1.field2 == 20);
+
+          assert (v2.field1 == 10);
+          assert (v2.field3 == 30);
+        }
+      }
+    }
   }
   catch (const odb::exception& e)
   {

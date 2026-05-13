@@ -32,7 +32,8 @@ exe{driver}: libue{test-meta} $libs
 #
 odb_options = --table-prefix t_rel_p_t_ \
               --generate-schema         \
-              --generate-session
+              --generate-session        \
+              --generate-query
 
 cxx.poptions =+ "-I$out_base" "-I$src_base"
 
