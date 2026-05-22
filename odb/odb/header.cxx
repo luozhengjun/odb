@@ -153,6 +153,9 @@ traverse_object (type& c)
 
   // id_type, version_type, etc.
   //
+  // Note that while the id_interface_type type is not used yet, let's define
+  // it for completeness.
+  //
   if (id != 0)
   {
     if (base_id)
@@ -161,6 +164,8 @@ traverse_object (type& c)
       string const& type (class_fq_name (b));
 
       os << "typedef object_traits< " << type << " >::id_type id_type;";
+      os << "typedef object_traits< " << type << " >::id_interface_type "
+         << "id_interface_type;";
 
       if (opt != 0)
         os << "typedef object_traits< " << type << " >::version_type " <<
@@ -178,8 +183,17 @@ traverse_object (type& c)
     {
       {
         semantics::names* hint;
-        semantics::type& t (utype (*id, hint));
-        os << "typedef " << t.fq_name (hint) << " id_type;";
+        const custom_cxx_type* translation;
+        semantics::type& t (utype (*id, hint, string (), &translation));
+
+        if (translation == 0)
+          os << "typedef " << t.fq_name (hint) << " id_type;";
+        else
+          os << "typedef "
+             << translation->type->fq_name (translation->type_hint)
+             << " id_type;";
+
+        os << "typedef " << t.fq_name (hint) << " id_interface_type;";
       }
 
       if (opt != 0)
@@ -200,6 +214,7 @@ traverse_object (type& c)
     // Object without id.
     //
     os << "typedef void id_type;"
+       << "typedef void id_interface_type;"
        << endl
        << "static const bool auto_id = false;"
        << endl;
