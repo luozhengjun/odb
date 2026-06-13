@@ -1,6 +1,6 @@
+#: 1
+#location: odb/
 : 1
-location: odb/
-:
 location: libodb/
 :
 location: libodb-mysql/
@@ -16,7 +16,7 @@ location: libodb-mssql/
 location: libodb-boost/
 :
 location: libodb-qt/
-:
-location: odb-tests/
-:
-location: odb-examples/
+#:
+#location: odb-tests/
+#:
+#location: odb-examples/
